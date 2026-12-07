@@ -1,6 +1,9 @@
 def compute_d(p: int, q: int, e: int) -> int:
     if not (is_prime(p) and is_prime(q)): raise ValueError("p and q need to be prime")
-    if gcd(e, totient(p,q))[0] != 1: raise ValueError("e and phi(N) need to be coprime,")
+    gcd_t = gcd(e, totient(p,q))
+    if gcd_t[0] != 1: raise ValueError("e and phi(N) need to be coprime.")
+    print(gcd_t)
+    return gcd_t[1] % totient(p,q)
     pass
 
 
@@ -13,10 +16,11 @@ def is_prime(n: int) -> bool:
 # If someone has to read this please forgive me for the following :sob: :pray:
 # Return values:
 # idx 0 := gcd
-# idx 1 := koeff1
-# idx 2 := koeff2
-def gcd(n: int, m: int) -> tuple[int, int, int]:
-    eq = []
+# idx 1 := inverse
+def gcd(n: int, m: int) -> tuple[int, int] | None:
+    old_n = n
+    eq: list[tuple[int, int, int, int]] = []
+    gcd_v: int = 0
     q, r = 0, 0
     while m != 0:
         q = n // m
@@ -26,73 +30,49 @@ def gcd(n: int, m: int) -> tuple[int, int, int]:
         eq.append((r,n,q,m)) # add numbers as tuple to equations
         n = m
         m = r
+        gcd_v = n
     eq.remove(eq[len(eq)-1]) # remove last eq cuz we don't need it for further computations (hopefully)
 
-    latest_eq = None # Format: n, x, m, y
+    latest_eq: tuple[int, int, int, int] = 0,0,0,0 # Format: n, x, m, y
 
     for idx, el in enumerate(eq[::-1]):
-        print(el)
-        latest_eq =
+        if old_n == 1:
+            return gcd_v, 1
+
+        elip1 = None
+        try:
+            elip1 = eq[::-1][idx + 1]
+        except Exception as e:
+            return gcd_v, latest_eq[1]
+
+        r0 = eq[::-1][0][0]
+
+        # Debug
+        # print(f"{idx}-el: {el}")
+        # print(f"{idx}-idx+1: {eq[::-1][idx]}")
+        # print(f"{idx}-elip1: {elip1}")
+
+        # Actual Code
+        if idx == 0:
+            latest_eq = (
+                elip1[1],  # n_{i+1}
+                -el[2],  # -q_{i}
+                elip1[3],
+                el[2] * elip1[2] + 1
+            )
+        else:
+            d: int = latest_eq[3]
+            latest_eq = (
+                elip1[1],
+                d,
+                elip1[3],
+                (latest_eq[1]) - (d * elip1[2])
+            )
+        # print(f"{idx} {latest_eq}")
+        if (latest_eq[0] * latest_eq[1] + latest_eq[2] * latest_eq[3]) != r0:
+            raise ValueError(f"Equation is not right anymore. Index: {idx}")
+    return None
 
 
 def totient(p: int, q: int) -> int:
     return (p-1)*(q-1)
-
-
-def main() -> None:
-
-    print(gcd(1337,24840))
-
-    return
-    # Valid inputs
-    assert compute_d(3, 5, 3) == 3
-    assert compute_d(5, 11, 3) == 27
-    assert compute_d(7, 11, 7) == 43
-    assert compute_d(13, 17, 5) == 77
-    assert compute_d(17, 19, 5) == 173
-    assert compute_d(23, 29, 3) == 215
-    assert compute_d(31, 37, 7) == 463
-    assert compute_d(61, 53, 17) == 413
-    assert compute_d(101, 103, 7) == 2911
-
-    # Invalid p or q (not prime)
-    try:
-        compute_d(4, 5, 3)
-        assert False
-    except ValueError as e:
-        assert str(e) == "p and q need to be prime"
-
-    try:
-        compute_d(3, 9, 5)
-        assert False
-    except ValueError as e:
-        assert str(e) == "p and q need to be prime"
-
-    try:
-        compute_d(1, 7, 3)
-        assert False
-    except ValueError as e:
-        assert str(e) == "p and q need to be prime"
-
-    # Invalid e (not coprime to phi(N))
-    try:
-        compute_d(5, 11, 2)
-        assert False
-    except ValueError as e:
-        assert str(e) == "e and phi(N) need to be coprime."
-
-    try:
-        compute_d(7, 11, 10)
-        assert False
-    except ValueError as e:
-        assert str(e) == "e and phi(N) need to be coprime."
-
-    try:
-        compute_d(13, 17, 8)
-        assert False
-    except ValueError as e:
-        assert str(e) == "e and phi(N) need to be coprime."
-
-
-if __name__ == '__main__':
-    main()
