@@ -9,5 +9,14 @@ import requests
 
 
 def requests_files(nonce: str) -> str:
-    requests.get("https://python.cysec1.de/challenges/upload_file").json()
-    pass
+    sess = requests.Session()
+    test = sess.get("https://python.cysec1.de/challenges/upload_file").json()
+    sortL = sorted(test["unsorted_lists"])
+    content = "".join(sortL)
+    hashV = sha1(content.encode()).hexdigest()
+    res = sess.post(
+        "https://python.cysec1.de/challenges/upload_file",
+        files={"file_upload": (test["target_filename"], hashV)},
+        data={"nonce": nonce}
+    )
+    return res.json()["hmac"]
