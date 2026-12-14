@@ -19,5 +19,10 @@ import requests
 
 
 def requests_post_json(nonce: str) -> str:
-    # TODO: implement
-    pass
+    sess = requests.Session()
+    fe = sess.get("https://python.cysec1.de/challenges/json_post").json()
+    res = sess.post(
+        "https://python.cysec1.de/challenges/json_post",
+        json={"nonce": nonce, "solution": getattr(fe["captcha"], fe["requested_function"])()}
+    )
+    return res.json()["hmac"]
