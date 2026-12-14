@@ -8,13 +8,12 @@ import re
 
 
 def find_math(text: str) -> set:
-    text.rstrip("\n")
-    test = re.findall(r"(\d+).+([+\-*/]).+(\d+)}", text)
+    test = re.findall(r"(\d+)\s*([+\-*/])\s*(\d+)", text)
     print(test)
-    return set(test)
-    # TODO: implement
-    # remember to round the results to two decimal places
-    pass
+    res = set()
+    for v in test: res.add(round((eval(f"{v[0]} {v[1]} {v[2]}")), 2))
+    print(res)
+    return res
 
 
 if __name__ == '__main__':
